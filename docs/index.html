@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhoneHome live demo</title>
+<meta name="description" content="A thief has your phone and your PIN. Watch PhoneHome stop them at the banking app, then tell the bank to stop trusting the phone. Runs in your browser.">
+<meta property="og:title" content="PhoneHome live demo">
+<meta property="og:description" content="A thief has your phone and your PIN. Watch PhoneHome stop them at the banking app, then tell the bank to stop trusting the phone.">
+<meta property="og:image" content="https://dhairyaaprajapati.github.io/PhoneHome/screenshots/live-demo.png">
+<meta property="og:url" content="https://dhairyaaprajapati.github.io/PhoneHome/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"B612";src:url(fonts/b612-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"B612";src:url(fonts/b612-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#EDF0EE,#10151C);--panel:light-dark(#FFFFFF,#18202A);--ink:light-dark(#172033,#E6EBEF);--ink2:light-dark(#4A5568,#A9B4BF);--rule:light-dark(#CBD3D8,#2C3744);--steel:light-dark(#2F5D7C,#7FB2D6);--alarm:#FF4F00;--alarm-ink:light-dark(#C23A00,#FF7A3D);--caution:#E9B10F;--ok:light-dark(#1F7A4D,#5FCB92);--pine:#1F6F5C;--pine-deep:#0D3B30;--mint:#D5F0E5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "B612",system-ui,sans-serif;overflow-x:clip}
+code,pre,.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+a{color:var(--steel);text-underline-offset:2px}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+.empty{color:var(--ink2);font-size:14px;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:clamp(20px,3vw,36px) max(4vw,16px) 16px;display:grid;gap:14px;max-width:1400px;margin:0 auto}
+.top h1{margin:0;font-size:clamp(28px,3.6vw,46px);line-height:1.06;font-weight:700}
+.top p{margin:0;max-width:74ch;color:var(--ink2)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.btn{min-height:44px;padding:0 18px;border-radius:3px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.btn.go{background:var(--alarm);border-color:var(--alarm);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.switch{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.switch input{width:20px;height:20px;accent-color:var(--steel)}
+.caption{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding:12px max(4vw,16px);min-height:50px;display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap}
+.caption b{font-size:17px}
+.caption small{opacity:.75;font-size:14px}
+</style>
+<header class="top">
+  <h1>A thief has your phone and your PIN</h1>
+  <p>Watch PhoneHome stop them at the banking app, then tell the bank to stop trusting the phone. The signing key, the signatures and the bank’s checks are real RS256 cryptography running in your browser. The phone, the network and the bank are simulated. <a href="https://github.com/dhairyaaprajapati/PhoneHome">Code and write-up on GitHub</a></p>
+  <div class="bar">
+    <button class="btn go" id="start" type="button" disabled>Start the theft</button>
+    <button class="btn" id="back" type="button" hidden>I’ve got it back</button>
+    <label class="switch"><input type="checkbox" id="signals" checked> The bank listens to theft signals</label>
+    <label class="switch"><input type="checkbox" id="fast"> Faster</label>
+  </div>
+</header>
+<div class="caption" role="status" aria-live="polite"><b id="step">Getting ready…</b><small id="keyinfo">Generating PhoneHome’s signing key</small></div>
+
+<style>
+.stage{display:grid;grid-template-columns:300px minmax(0,1fr) minmax(0,1.1fr);gap:20px;padding:20px max(4vw,16px) 28px;max-width:1400px;margin:0 auto;align-items:start}
+.label{font-size:14px;color:var(--ink2);margin:0 0 6px}
+@media(max-width:1080px){.stage{grid-template-columns:280px minmax(0,1fr)}.bankcol{grid-column:1/-1}}
+@media(max-width:660px){.stage{grid-template-columns:minmax(0,1fr)}.bankcol{order:2}.dashcol{order:3}}
+.phone{background:#0B0F14;border-radius:42px;padding:12px;max-width:300px;margin:0 auto;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.screen{position:relative;border-radius:31px;overflow:hidden;height:560px;background:linear-gradient(165deg,#2B4C68,#0E1823);color:#fff}
+@media(max-width:660px){.screen{height:500px}}
+.screen.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.scr{position:absolute;inset:0;padding:38px 18px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.clock{font-size:58px;font-weight:700;line-height:1;margin-top:26px}
+.dots{display:flex;gap:12px;margin:16px 0 8px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+.dots i.f{background:#fff}
+.keys{display:grid;grid-template-columns:repeat(3,58px);gap:10px;justify-content:center}
+.keys b{height:58px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:22px;font-weight:400;transition:background .1s}
+.keys b.hit{background:rgba(255,255,255,.55)}
+.apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px;width:100%;margin-top:34px}
+.app{display:grid;gap:6px;justify-items:center;font-size:13px}
+.app span{width:48px;height:48px;border-radius:14px;display:block}
+.app.pick span{outline:3px solid #fff;outline-offset:3px}
+.scr.guard{background:#F4F6F5;color:#172033}
+.guard h3{margin:22px 0 0;font-size:19px;line-height:1.25}
+.fp{width:86px;height:86px;margin:18px auto 4px;color:#2F5D7C}
+.fp.bad{color:#C23A00}
+.note{font-size:14px;min-height:42px;margin:0}
+.pat{width:200px;height:200px;margin-top:6px}
+.scr.locked{background:#FF4F00;justify-content:center;gap:14px}
+.locked h3{margin:0;font-size:26px}
+.locked p{margin:0;font-size:15px}
+.notif{position:absolute;left:10px;right:10px;top:10px;background:#fff;color:#172033;border-radius:16px;padding:10px 12px;text-align:left;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.35);transform:translateY(-140%);transition:transform .35s;z-index:3}
+.notif.on{transform:none}
+</style>
+<main class="stage">
+  <section class="phonecol" aria-label="The stolen phone">
+    <p class="label">The stolen phone</p>
+    <div class="phone"><div class="screen" id="screen"><div id="scr"></div><div class="notif" id="notif"></div></div></div>
+  </section>
+
+<style>
+.dash{background:var(--panel);border:1px solid var(--rule)}
+.dtop{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--rule);font-weight:700}
+.chip{font-size:13px;padding:3px 10px;border-radius:2px;background:var(--steel);color:#fff}
+.lost .chip{background:var(--alarm)}
+.lostband{display:none;background:var(--alarm);color:#fff;padding:10px 14px;font-weight:700}
+.lost .lostband{display:block}
+.dev{padding:12px 14px;border-bottom:1px solid var(--rule);display:grid;gap:2px}
+.dev b{font-size:19px}
+.dev span{color:var(--ink2);font-size:14px}
+.dsec{padding:12px 14px;border-bottom:1px solid var(--rule)}
+.dsec:last-child{border-bottom:0}
+.dsec h4{margin:0 0 8px;font-size:15px}
+.alerts{list-style:none;margin:0;padding:0;display:grid;gap:9px;max-height:290px;overflow:auto}
+.alerts li{border-left:4px solid var(--steel);padding:1px 0 1px 10px;font-size:14px}
+.alerts li.critical{border-color:var(--alarm)}
+.alerts li.warning{border-color:var(--caution)}
+.alerts li b{display:block;font-size:15px}
+.stolen h5{margin:0 0 6px;font-size:17px;color:var(--alarm-ink)}
+.deliv{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px;font-size:14px}
+.deliv li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:baseline}
+.deliv .t{font-variant-numeric:tabular-nums;color:var(--ink2)}
+.deliv .ok{color:var(--ok);font-weight:700}
+.deliv .no{color:var(--alarm-ink);font-weight:700}
+.deliv .wait{color:var(--caution)}
+.big{font-size:clamp(30px,3.4vw,44px);font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.big+p{margin:2px 0 0;font-size:14px;color:var(--ink2)}
+</style>
+  <section class="dashcol" aria-label="PhoneHome dashboard">
+    <p class="label">Your PhoneHome dashboard, on your laptop</p>
+    <div class="dash" id="dash">
+      <div class="dtop"><span>PhoneHome</span><span class="chip" id="chip">Protected</span></div>
+      <div class="lostband">Lost Mode: locked, and reporting its location every 30 seconds</div>
+      <div class="dev"><b>Pixel 10 Pro</b><span id="devline">Near King’s Cross. Last report just now.</span></div>
+      <div class="dsec"><h4>Theft signals</h4><div id="sig"></div></div>
+      <div class="dsec"><h4>Alerts</h4><ul class="alerts" id="alerts"></ul></div>
+    </div>
+  </section>
+
+<style>
+.bank{background:#fff;color:#12232E;border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.btop{background:var(--pine-deep);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;font-weight:700;flex-wrap:wrap}
+.btop span:last-child{font-weight:400;font-size:14px;opacity:.85}
+.bapp{position:relative;padding:14px;min-height:330px}
+.muted{font-size:13px;color:#5B6B73}
+.bal{font-size:36px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:0 0 10px}
+.card{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--pine-deep);color:#fff;border-radius:12px;padding:12px 14px}
+.card small{display:block;font-size:13px;color:#C9DDD6}
+.pill{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--mint);color:var(--pine-deep);white-space:nowrap}
+.pill.frz{background:#DCEBFA;color:#0B4A8B}
+.bbtn{min-height:44px;margin-top:10px;padding:0 16px;border-radius:99px;border:0;background:var(--pine);color:#fff;font-weight:700;cursor:pointer}
+.banner{border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 10px;background:#FCE8E6;color:#A61B11}
+.tx{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
+.tx li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #DCE3E1}
+.tx .in{color:var(--pine);font-weight:700}
+.tx .drain{color:#A61B11;font-weight:700}
+.out{position:absolute;inset:0;background:#FCE8E6;color:#A61B11;padding:30px 20px;display:none}
+.out.on{display:block}
+.out h3{margin:0 0 8px;font-size:23px}
+.out p{margin:0 0 8px}
+.desk{border-top:1px solid #DCE3E1;padding:12px 14px;background:#F7F9F8}
+.desk h4{margin:0 0 8px;font-size:15px}
+.state{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.state div{border:1px solid #DCE3E1;border-radius:10px;padding:6px 8px;background:#fff}
+.state dt{font-size:13px;color:#5B6B73}
+.state dd{margin:0;font-weight:700}
+.state .hi{color:#A61B11}
+@media(max-width:480px){.state{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px;max-height:260px;overflow:auto}
+.log li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px}
+.log time{color:#5B6B73;font-variant-numeric:tabular-nums;font-size:13px;padding-top:1px}
+.log .bad{color:#A61B11;font-weight:700}
+.log .act{font-weight:700}
+.log small{display:block;color:#5B6B73;font-size:13px}
+</style>
+  <section class="bankcol" aria-label="Demo Bank">
+    <p class="label">Demo Bank, a pretend bank linked to PhoneHome</p>
+    <div class="bank">
+      <div class="btop"><span>Demo Bank</span><span id="bwho">Signed in on the phone</span></div>
+      <div class="bapp">
+        <div id="bbanner"></div>
+        <div class="muted">Current account</div>
+        <div class="bal" id="bal"></div>
+        <div class="card"><div><b>Debit card •••• 4821</b><small id="cardnote">Ready to use</small></div><span class="pill" id="cardstate">Active</span></div>
+        <button class="bbtn" id="unfreeze" type="button" hidden>Unfreeze card</button>
+        <ul class="tx" id="tx"></ul>
+        <div class="out" id="out"><h3 id="outtitle">You’ve been signed out</h3><p id="outwhy"></p><p class="muted" id="outnote">Ended by a theft signal from PhoneHome, the moment the phone was reported stolen.</p><button class="bbtn" id="signin" type="button" hidden>Sign in</button></div>
+      </div>
+      <div class="desk">
+        <h4>Fraud desk</h4>
+        <dl class="state">
+          <div><dt>Risk level</dt><dd id="srisk">LOW</dd></div>
+          <div><dt>Debit card</dt><dd id="scard">Active</dd></div>
+          <div><dt>Text-message resets</dt><dd id="ssms">Allowed</dd></div>
+          <div><dt>Sessions</dt><dd id="ssess">1</dd></div>
+        </dl>
+        <ol class="log" id="blog"></ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<style>
+.more{padding:8px max(4vw,16px) 48px;max-width:1400px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.more{grid-template-columns:minmax(0,1fr)}}
+.more h2{font-size:22px;margin:0 0 8px;line-height:1.2}
+.more p{margin:0 0 10px}
+.sets{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.sets details{background:var(--panel);border:1px solid var(--rule);padding:6px 12px}
+.sets summary{cursor:pointer;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:baseline;min-height:36px;padding-top:6px}
+.sets pre{overflow-x:auto;font-size:13px;margin:8px 0;white-space:pre-wrap;word-break:break-all;background:var(--bg);padding:8px 10px}
+.tag{font-size:13px;padding:1px 8px;border-radius:2px;background:var(--ok);color:#fff}
+.tag.bad{background:var(--alarm)}
+.tag.dup{background:var(--steel)}
+.real{margin:0 0 16px;padding-left:20px}
+.real li{margin:0 0 6px}
+#jwks{overflow-x:auto;font-size:13px;white-space:pre-wrap;word-break:break-all;background:var(--panel);border:1px solid var(--rule);padding:10px 12px;margin:0}
+</style>
+<section class="more">
+  <div>
+    <h2>The signed signals</h2>
+    <p class="empty" id="setsempty">Every token PhoneHome sends appears here. Open one to see exactly what the bank received and checked.</p>
+    <ul class="sets" id="sets"></ul>
+    <div class="bar" style="margin-top:14px">
+      <button class="btn" id="forge" type="button" disabled>Try to forge a signal</button>
+      <span class="empty" id="forgeinfo">An attacker might try to sign the bank out of trusting you, or replay an old signal.</span>
+    </div>
+  </div>
+  <div>
+    <h2>What’s real here</h2>
+    <ul class="real">
+      <li>PhoneHome’s 2048-bit RS256 signing key, made in your browser for this visit.</li>
+      <li>Each Security Event Token (RFC 8417), built and signed exactly as the PhoneHome server does it: CAEP events, one per token, one shared <code>txn</code>.</li>
+      <li>The bank’s checks, written like Demo Bank’s: <code>typ</code>, RS256 only, the key ID, the signature, issuer, audience, issue time, one event per token and replays.</li>
+      <li>The timings: how long signing, checking and acting on all four signals took on this device.</li>
+    </ul>
+    <p class="empty">Simulated: the phone, the bank and the network between them. The full system (Android app, Python server, Demo Bank) is in the <a href="https://github.com/dhairyaaprajapati/PhoneHome">GitHub repo</a> and does the same over HTTPS.</p>
+    <h2 style="margin-top:18px">PhoneHome’s public key</h2>
+    <p class="empty" style="margin-bottom:8px">Published at <code>/ssf/jwks.json</code>. The bank uses it to check every signature.</p>
+    <pre id="jwks">Generating…</pre>
+  </div>
+</section>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+const money = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+const CAEP = 'https://schemas.openid.net/secevent/caep/event-type/';
+const EV = { revoked: CAEP + 'session-revoked', cred: CAEP + 'credential-change', comp: CAEP + 'device-compliance-change', risk: CAEP + 'risk-level-change' };
+const SHORT = { [EV.revoked]: 'Sessions revoked', [EV.cred]: 'Texts to the phone untrusted', [EV.comp]: 'Phone marked not compliant', [EV.risk]: 'Risk level' };
+const ISS = 'https://phonehome.example';
+const AUD = 'phc_demobank';
+const CUSTOMER = 'dhairya@example.com';
+const TOTAL = 9;
+const PATTERNS = [[0, 1, 2, 5, 8], [6, 3, 0, 4, 8], [2, 4, 6, 7, 8]];
+
+const S = { running: false, speed: 1, txSigned: [], received: [] };
+const B = {};  // the bank's state
+const tx = { key: null, jwk: null, kid: '' };
+const rx = { keys: new Map(), seen: new Set() };
+let attacker = null;
+let forgeTurn = 0;
+
+// ------------------------------------------------------------------ small helpers
+const wait = (ms) => new Promise((r) => setTimeout(r, ms / S.speed));
+const b64u = (bytes) => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = (s) => { const t = s.replace(/-/g, '+').replace(/_/g, '/'); const bin = atob(t + '==='.slice((t.length + 3) % 4)); return Uint8Array.from(bin, (c) => c.charCodeAt(0)); };
+const b64json = (o) => b64u(enc.encode(JSON.stringify(o)));
+const rid = () => b64u(crypto.getRandomValues(new Uint8Array(16))).replace(/[-_]/g, 'x').slice(0, 22);
+const clock = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const stamp = () => { const d = new Date(); return d.toLocaleTimeString('en-GB', { hour12: false }) + '.' + String(d.getMilliseconds()).padStart(3, '0'); };
+const fmt = (ms) => (ms < 1000 ? `${ms.toFixed(1)} ms` : `${(ms / 1000).toFixed(2)} s`);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+function caption(n, text) { $('#step').textContent = n ? `Step ${n} of ${TOTAL}: ${text}` : text; }
+class SetError extends Error { constructor(err, desc) { super(desc); this.err = err; } }
+
+// ------------------------------------------------------------------ PhoneHome, the transmitter
+async function makeKeys() {
+  const algo = { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' };
+  const pair = await crypto.subtle.generateKey(algo, true, ['sign', 'verify']);
+  const pub = await crypto.subtle.exportKey('jwk', pair.publicKey);
+  const thumb = await crypto.subtle.digest('SHA-256', enc.encode(JSON.stringify({ e: pub.e, kty: 'RSA', n: pub.n })));
+  tx.kid = b64u(new Uint8Array(thumb));  // RFC 7638 thumbprint
+  tx.key = pair.privateKey;
+  tx.jwk = { kty: 'RSA', n: pub.n, e: pub.e, kid: tx.kid, use: 'sig', alg: 'RS256' };
+  // The bank fetches the JWKS once and imports the key.
+  rx.keys.set(tx.kid, await crypto.subtle.importKey('jwk', { kty: 'RSA', n: pub.n, e: pub.e, alg: 'RS256', ext: true },
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']));
+  const shown = { ...tx.jwk, n: tx.jwk.n.slice(0, 48) + '…' };
+  $('#jwks').textContent = JSON.stringify({ keys: [shown] }, null, 2);
+}
+
+async function sign(payload, opts = {}) {
+  const header = { alg: opts.alg || 'RS256', typ: 'secevent+jwt', kid: opts.kid || tx.kid };
+  const input = b64json(header) + '.' + b64json(payload);
+  if (header.alg === 'none') return input + '.';
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', opts.key || tx.key, enc.encode(input));
+  return input + '.' + b64u(new Uint8Array(sig));
+}
+
+function setPayload(type, body, txn) {
+  return { iss: ISS, jti: rid(), iat: Math.floor(Date.now() / 1000), aud: AUD, txn, sub_id: { format: 'email', email: CUSTOMER }, events: { [type]: body } };
+}
+
+// ------------------------------------------------------------------ Demo Bank, the receiver (RFC 8935 checks)
+async function receive(token) {
+  const parts = token.split('.');
+  if (parts.length !== 3) throw new SetError('invalid_request', 'Not a compact JWS');
+  let header, payload;
+  try { header = JSON.parse(dec.decode(unb64u(parts[0]))); payload = JSON.parse(dec.decode(unb64u(parts[1]))); } catch (_) { throw new SetError('invalid_request', 'The token couldn’t be decoded'); }
+  if (header.typ !== 'secevent+jwt') throw new SetError('invalid_request', 'typ must be secevent+jwt');
+  if (header.alg !== 'RS256') throw new SetError('invalid_request', 'Only RS256 is accepted, never “none”');
+  const key = rx.keys.get(header.kid);
+  if (!key) throw new SetError('invalid_key', 'Unknown signing key');
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, unb64u(parts[2]), enc.encode(parts[0] + '.' + parts[1]));
+  if (!ok) throw new SetError('invalid_key', 'Bad signature: the token was forged or changed');
+  if (payload.iss !== ISS) throw new SetError('invalid_issuer', 'Unexpected issuer');
+  if (payload.aud !== AUD) throw new SetError('invalid_audience', 'This token is for someone else');
+  const now = Date.now() / 1000;
+  if (typeof payload.iat !== 'number' || payload.iat > now + 120 || payload.iat < now - 86400) throw new SetError('invalid_request', 'Issued at an impossible time');
+  if (!payload.events || Object.keys(payload.events).length !== 1) throw new SetError('invalid_request', 'A token must carry exactly one event');
+  if (rx.seen.has(payload.jti)) return { payload, duplicate: true };
+  rx.seen.add(payload.jti);
+  return { payload, action: act(payload) };
+}
+
+function act(payload) {
+  const [type, ev] = Object.entries(payload.events)[0];
+  if (payload.sub_id.email !== CUSTOMER) return 'Not one of our customers: ignored';
+  if (type === EV.revoked) {
+    const n = B.sessions; B.sessions = 0; B.signedOut = true; B.why = ev.reason_user?.en || 'Signed out after a security alert.';
+    return `Signed Dhairya out of ${n} session${n === 1 ? '' : 's'}`;
+  }
+  if (type === EV.cred) {
+    if (ev.credential_type === 'phone-sms' && ev.change_type === 'revoke') { B.sms = false; return 'Paused text-message codes and password resets'; }
+    return 'Noted a credential change';
+  }
+  if (type === EV.comp) {
+    if (ev.current_status === 'not-compliant') { B.frozen = true; B.cardNote = 'Frozen automatically: phone reported stolen'; return 'Froze the debit card'; }
+    return 'Phone trusted again. The card stays frozen until the customer unfreezes it';
+  }
+  if (type === EV.risk) {
+    B.risk = ev.current_level;
+    if (B.risk === 'LOW') { B.sms = true; return 'Risk LOW: sign-in and text-message resets allowed again'; }
+    return B.risk === 'HIGH' ? 'Risk HIGH: sign-in paused until the theft is resolved' : 'Risk MEDIUM: extra checks on payments';
+  }
+  return 'Event not handled';
+}
+
+// ------------------------------------------------------------------ the phone
+const phone = {
+  set(html, cls = '') { $('#scr').innerHTML = `<div class="scr ${cls}">${html}</div>`; },
+  lock(filled = 0, hit = -1) {
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', ''];
+    this.set(`<div class="clock">${clock()}</div><div>Pixel 10 Pro</div><div style="margin-top:14px;font-size:14px;opacity:.8">Enter PIN</div>
+      <div class="dots">${[0, 1, 2, 3].map((i) => `<i class="${i < filled ? 'f' : ''}"></i>`).join('')}</div>
+      <div class="keys">${keys.map((k, i) => (k ? `<b class="${i === hit ? 'hit' : ''}">${k}</b>` : '<span></span>')).join('')}</div>`);
+  },
+  home(pick = false) {
+    const apps = [['Demo Bank', '#1F6F5C'], ['Messages', '#2F80ED'], ['Gmail', '#D93025'], ['Maps', '#34A853'], ['Camera', '#5F6368'], ['Photos', '#F4B400'], ['Clock', '#3C4043'], ['Settings', '#80868B']];
+    this.set(`<div style="font-size:14px;opacity:.85">${clock()}</div><div class="apps">${apps.map(([n, c], i) =>
+      `<div class="app${pick && i === 0 ? ' pick' : ''}"><span style="background:${c}"></span>${n}</div>`).join('')}</div>`);
+  },
+  guard(mode, note, pts = [], bad = false) {
+    const body = mode === 'finger'
+      ? `<svg class="fp${bad ? ' bad' : ''}" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 22c3-8 9-12 14-12s11 3 14 10"/><path d="M14 34c0-4 1-7 2-9"/><path d="M50 26c1 3 1 6 1 9"/><path d="M21 50c-2-5-3-10-2-16 1-7 6-11 13-11s12 4 13 11c1 5 0 10-1 14"/><path d="M27 54c-2-6-3-12-2-19 0-4 3-6 7-6s7 2 7 6c0 7-1 13-3 19"/><path d="M32 36c0 8-1 14-3 20"/></svg>`
+      : patternSvg(pts, bad);
+    this.set(`<div style="font-size:13px;color:#5B6B73">PhoneHome Bank Guard</div><h3>${mode === 'finger' ? 'Confirm it’s you to open Demo Bank' : 'Draw your owner pattern'}</h3>${body}<p class="note">${note}</p>`, 'guard');
+  },
+  locked() {
+    this.set('<h3>This phone is lost</h3><p>PhoneHome locked it. Its owner can see where it is.</p><p style="font-size:13px;opacity:.85">If you found it, please hand it in.</p>', 'locked');
+  },
+  shake() { const s = $('#screen'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); },
+  notify(title, text) { const n = $('#notif'); n.innerHTML = ''; n.append(el('b', '', title), el('div', '', text)); n.classList.add('on'); },
+  clearNotify() { $('#notif').classList.remove('on'); },
+};
+
+function patternSvg(pts, bad) {
+  const pos = (i) => [40 + (i % 3) * 60, 40 + Math.floor(i / 3) * 60];
+  const line = pts.map((i) => pos(i).join(',')).join(' ');
+  const colour = bad ? '#C23A00' : '#2F5D7C';
+  return `<svg class="pat" viewBox="0 0 200 200" aria-hidden="true">${pts.length > 1 ? `<polyline points="${line}" fill="none" stroke="${colour}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>` : ''}
+    ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<circle cx="${pos(i)[0]}" cy="${pos(i)[1]}" r="${pts.includes(i) ? 11 : 7}" fill="${pts.includes(i) ? colour : '#9AA5AE'}"/>`).join('')}</svg>`;
+}
+
+async function typePin(digits) {
+  for (let i = 1; i <= 4; i++) { phone.lock(i, digits[i - 1]); await wait(170); }
+}
+
+async function drawPattern(pts, left) {
+  for (let i = 1; i <= pts.length; i++) { phone.guard('pattern', '', pts.slice(0, i)); await wait(150); }
+  phone.guard('pattern', left ? `Wrong pattern. ${left} ${left === 1 ? 'try' : 'tries'} left.` : 'Wrong pattern. Locking the phone.', pts, true);
+  phone.shake();
+  await wait(900);
+}
+
+// ------------------------------------------------------------------ the dashboard
+function alertAdd(sev, title, body) {
+  const li = el('li', sev);
+  li.append(el('b', '', title), document.createTextNode(body));
+  $('#alerts').prepend(li);
+}
+function sigIdle(text) { const s = $('#sig'); s.innerHTML = ''; s.append(el('p', 'empty', text)); }
+function dashLost(on) {
+  $('#dash').classList.toggle('lost', on);
+  $('#chip').textContent = on ? 'Lost Mode' : 'Protected';
+  $('#devline').textContent = on ? 'Locked. Tracking every 30 seconds. Last report just now.' : 'Near King’s Cross. Last report just now.';
+}
+function sigStolen(results, contained, title = 'Reported stolen') {
+  const s = $('#sig'); s.innerHTML = '';
+  const wrap = el('div', 'stolen');
+  wrap.append(el('h5', '', title));
+  const list = el('ul', 'deliv');
+  for (const r of results) {
+    const li = el('li');
+    li.append(el('span', r.state === 'wait' ? 'wait' : r.ok ? 'ok' : 'no', r.state === 'wait' ? '…' : r.ok ? '✓' : '✗'),
+      el('span', '', `Demo Bank: ${SHORT[r.type]}${r.type === EV.risk ? ' ' + r.level : ''}`), el('span', 't', r.state === 'wait' ? 'signing' : fmt(r.ms)));
+    list.append(li);
+  }
+  wrap.append(list);
+  if (contained !== null) { wrap.append(el('div', 'big', fmt(contained)), el('p', '', 'for the bank to accept and act on every signal, measured on this device')); }
+  s.append(wrap);
+}
+
+// ------------------------------------------------------------------ the bank
+function bankReset() {
+  Object.assign(B, { balance: 243118, frozen: false, cardNote: 'Ready to use', sms: true, risk: 'LOW', sessions: 1, signedOut: false, why: '', drained: false,
+    tx: [['Pret A Manger, King’s Cross', -685], ['TfL travel', -280], ['Salary', 215000], ['Rent', -95000]] });
+  $('#blog').innerHTML = '';
+  bankRender();
+}
+function bankRender(snap = B) {
+  $('#bal').textContent = money.format(snap.balance / 100);
+  $('#cardstate').textContent = snap.frozen ? 'Frozen' : 'Active';
+  $('#cardstate').classList.toggle('frz', snap.frozen);
+  $('#cardnote').textContent = snap.cardNote;
+  $('#tx').innerHTML = '';
+  for (const [what, p] of snap.tx) {
+    const li = el('li');
+    li.append(el('span', '', what), el('span', p > 0 ? 'in' : p < -100000 ? 'drain' : '', (p > 0 ? '+' : '') + money.format(p / 100)));
+    $('#tx').append(li);
+  }
+  const out = $('#out');
+  out.classList.toggle('on', snap.signedOut);
+  $('#outwhy').textContent = snap.why;
+  $('#signin').hidden = !(snap.signedOut && snap.risk === 'LOW');
+  $('#outtitle').textContent = snap.risk === 'LOW' && snap.signedOut ? 'Signed out' : 'You’ve been signed out';
+  $('#outnote').textContent = snap.risk === 'LOW' && snap.signedOut ? 'The theft report is closed, so you can sign in again.' : 'Ended by a theft signal from PhoneHome, the moment the phone was reported stolen.';
+  $('#unfreeze').hidden = !(snap.frozen && snap.risk === 'LOW' && !snap.signedOut);
+  $('#bwho').textContent = snap.signedOut ? 'Signed out' : snap.drained ? 'Signed in on the thief’s laptop' : 'Signed in on the phone';
+  const banner = $('#bbanner'); banner.innerHTML = '';
+  if (snap.risk === 'HIGH') banner.append(el('div', 'banner', 'Your phone was reported stolen. Sign-in is paused until you confirm in PhoneHome that it’s back.'));
+  const risk = $('#srisk'); risk.textContent = snap.risk; risk.className = snap.risk === 'LOW' ? '' : 'hi';
+  $('#scard').textContent = snap.frozen ? 'Frozen' : 'Active';
+  $('#ssms').textContent = snap.sms && snap.risk === 'LOW' ? 'Allowed' : 'Paused';
+  $('#ssess').textContent = String(snap.sessions);
+}
+function bankLog(text, opts = {}) {
+  const li = el('li');
+  li.append(el('time', '', opts.time || stamp()));
+  const body = el('div');
+  if (opts.event) body.append(el('small', '', opts.event));
+  body.append(el('span', opts.bad ? 'bad' : 'act', text));
+  if (opts.why) body.append(el('small', '', opts.why));
+  li.append(body);
+  $('#blog').prepend(li);
+}
+
+// ------------------------------------------------------------------ the token list
+function addSet(token, payload, verdict, kind = 'ok') {
+  $('#setsempty').hidden = true;
+  if (verdict.startsWith('Accepted (202)')) S.lastGood = { token, payload };  // for the replay attempt
+  const [h, p] = token.split('.');
+  const type = Object.keys(payload.events)[0];
+  const d = el('details');
+  const sum = el('summary');
+  sum.append(el('span', 'tag' + (kind === 'bad' ? ' bad' : kind === 'dup' ? ' dup' : ''), verdict), el('b', '', type.split('/').pop()), el('span', 'empty', `jti ${payload.jti.slice(0, 10)}…`));
+  d.append(sum,
+    el('pre', '', 'Header\n' + JSON.stringify(JSON.parse(dec.decode(unb64u(h))), null, 2)),
+    el('pre', '', 'Payload\n' + JSON.stringify(JSON.parse(dec.decode(unb64u(p))), null, 2)),
+    el('pre', '', 'The token as sent (application/secevent+jwt)\n' + token));
+  const li = el('li'); li.append(d);
+  $('#sets').prepend(li);
+}
+
+// ------------------------------------------------------------------ theft signals
+async function broadcast(level, previous, initiating, reason, txn) {
+  const now = Math.floor(Date.now() / 1000);
+  const common = { event_timestamp: now, initiating_entity: initiating, reason_admin: { en: reason } };
+  let events;
+  if (level === 'HIGH') {
+    common.reason_user = { en: 'Your phone was reported stolen, so you were signed out to keep your account safe.' };
+    events = [[EV.revoked, { ...common }],
+      [EV.cred, { ...common, credential_type: 'phone-sms', change_type: 'revoke', friendly_name: 'Text messages to Pixel 10 Pro' }],
+      [EV.comp, { ...common, previous_status: 'compliant', current_status: 'not-compliant' }],
+      [EV.risk, { ...common, principal: 'USER', current_level: 'HIGH', previous_level: previous, risk_reason: 'device-reported-stolen' }]];
+  } else {
+    common.reason_user = { en: 'You confirmed you have your phone back.' };
+    events = [[EV.risk, { ...common, principal: 'USER', current_level: 'LOW', previous_level: previous, risk_reason: 'device-recovered' }],
+      [EV.comp, { ...common, previous_status: 'not-compliant', current_status: 'compliant' }]];
+  }
+  // Sign, deliver, check and act on every signal back to back, timed for real.
+  const t0 = performance.now();
+  const results = [];
+  for (const [type, body] of events) {
+    const payload = setPayload(type, body, txn);
+    const token = await sign(payload);
+    const time = stamp();
+    try {
+      const r = await receive(token);
+      results.push({ type, token, payload, ok: true, ms: performance.now() - t0, action: r.action, time, snap: structuredClone(B), level: body.current_level });
+    } catch (e) {
+      results.push({ type, token, payload, ok: false, ms: performance.now() - t0, action: e.message, err: e.err, time, snap: structuredClone(B), level: body.current_level });
+    }
+  }
+  const contained = Math.max(...results.map((r) => r.ms));
+  return { results, contained };
+}
+
+async function reveal(results, contained, title) {
+  const shown = results.map((r) => ({ ...r, state: 'wait' }));
+  sigStolen(shown, null, title);
+  for (let i = 0; i < results.length; i++) {
+    const r = results[i];
+    shown[i] = r;
+    sigStolen(shown, null, title);
+    bankRender(r.snap);
+    bankLog(r.ok ? r.action : `Refused (${r.err}): ${r.action}`, { time: r.time, event: `${r.type.split('/').pop()}, txn ${r.payload.txn.slice(0, 8)}…`, why: r.payload.events[r.type].reason_admin?.en, bad: !r.ok });
+    addSet(r.token, r.payload, r.ok ? 'Accepted (202)' : `Refused: ${r.err}`, r.ok ? 'ok' : 'bad');
+    await wait(650);
+  }
+  sigStolen(results, contained, title);
+}
+
+// ------------------------------------------------------------------ the story
+function resetAll() {
+  S.txn = rid();
+  bankReset();
+  phone.lock(); phone.clearNotify();
+  dashLost(false);
+  $('#alerts').innerHTML = '';
+  alertAdd('info', 'Protection on', 'Bank Guard covers Demo Bank, Messages and Gmail.');
+  if ($('#signals').checked) sigIdle('Demo Bank is linked over OpenID Shared Signals, and its stream is verified. Nothing sent yet.');
+  else sigIdle('No services linked. PhoneHome can lock the phone, but nobody else hears about a theft.');
+  $('#back').hidden = true;
+}
+
+async function play() {
+  if (S.running || !tx.key) return;
+  S.running = true;
+  S.speed = $('#fast').checked ? 2.5 : 1;
+  const listening = $('#signals').checked;
+  $('#start').disabled = true; $('#signals').disabled = true;
+  resetAll();
+
+  caption(1, 'Your phone is on a café table near King’s Cross. You’re signed in to Demo Bank on it.');
+  await wait(2600);
+  caption(2, 'A thief who watched you type your PIN grabs it. Two wrong guesses first.');
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    await typePin([1, 4, 7, 2].map((k) => (k + attempt) % 9));
+    phone.shake(); phone.lock();
+    alertAdd('warning', 'Wrong PIN entered', `Attempt ${attempt} at ${clock()}, near King’s Cross.`);
+    await wait(800);
+  }
+  caption(3, 'Third try: the PIN they watched you type. The phone unlocks.');
+  await typePin([0, 4, 6, 10]);
+  await wait(250); phone.home(); await wait(1500);
+  caption(4, 'They open Demo Bank. Bank Guard asks for a fingerprint, never the PIN.');
+  phone.home(true); await wait(700);
+  phone.guard('finger', 'Touch the fingerprint sensor'); await wait(1500);
+  phone.guard('finger', 'Not recognised.', [], true); phone.shake(); await wait(1500);
+  caption(5, 'Next, the owner pattern: a second secret the thief never saw. Three wrong tries.');
+  for (let i = 0; i < 3; i++) await drawPattern(PATTERNS[i], 2 - i);
+  caption(6, 'Bank Guard fails closed: the phone locks, takes a photo and tells PhoneHome.');
+  phone.locked(); dashLost(true);
+  alertAdd('critical', 'Failed owner check: Demo Bank', 'Three wrong patterns. A front-camera photo is attached. Lost Mode switched on by itself.');
+  await wait(1800);
+
+  if (listening) {
+    caption(7, 'PhoneHome treats that as a theft and signs four signals to the bank.');
+    const { results, contained } = await broadcast('HIGH', 'LOW', 'policy', 'PhoneHome: Failed the Bank Guard owner check (Demo Bank) on ‘Pixel 10 Pro’', S.txn);
+    S.contained = contained;
+    await reveal(results, contained, 'Reported stolen');
+    alertAdd('info', `Theft signals delivered to 1 service in ${fmt(contained)}`, 'Demo Bank stopped trusting the phone.');
+    await wait(1600);
+    caption(8, 'The thief tries “Forgot password? Text me a code” from their own laptop.');
+    await wait(1300);
+    bankLog('Refused a password reset by text: this account’s phone was reported stolen', { bad: true, why: 'A code texted to that phone could reach a thief.' });
+    await wait(1700);
+    caption(9, `Contained in ${fmt(contained)}. The thief had the phone and the PIN, and got nothing.`);
+    $('#back').hidden = false;
+  } else {
+    caption(7, 'PhoneHome locked the phone, but the bank never hears about the theft.');
+    await wait(2300);
+    caption(8, 'They unlock it again with the PIN, then ask Demo Bank to text a reset code.');
+    await typePin([0, 4, 6, 10]); phone.home();
+    alertAdd('critical', 'Unlocked during Lost Mode', 'Someone who knows your PIN unlocked the phone.');
+    await wait(900);
+    bankLog('Password reset: code texted to the phone ending 89');
+    phone.notify('Messages: Demo Bank', 'Your code is 482913. Never share it.');
+    await wait(2300);
+    caption(9, 'The code pops up on screen, no app needed. They reset the password and empty the account.');
+    B.drained = true; B.tx.unshift(['To J. Moran (new payee)', -B.balance]); B.balance = 0;
+    bankLog('New sign-in from an unknown laptop, then £2,431.18 sent to a new payee', { bad: true });
+    bankRender();
+    await wait(2200);
+    caption(0, 'Without the signal, the PIN was enough. Switch theft signals back on and run it again.');
+  }
+  S.running = false;
+  $('#start').disabled = false; $('#start').textContent = 'Run it again'; $('#signals').disabled = false;
+}
+
+async function gotItBack() {
+  if (S.running) return;
+  S.running = true; $('#back').hidden = true; $('#start').disabled = true;
+  caption(0, 'You’ve got the phone back. PhoneHome tells the bank the risk is over.');
+  phone.home(); dashLost(false);
+  const { results, contained } = await broadcast('LOW', 'HIGH', 'user', 'PhoneHome: the owner recovered ‘Pixel 10 Pro’', S.txn);
+  await reveal(results, contained, 'Trust restored');
+  alertAdd('info', 'Trust restored', 'Demo Bank allows sign-in and text codes again. The frozen card stays frozen until you unfreeze it.');
+  caption(0, 'Sign-in works again, but the card stays frozen until you unfreeze it. Signals tighten security on their own; loosening it needs a person.');
+  S.running = false; $('#start').disabled = false;
+}
+
+// ------------------------------------------------------------------ forgery attempts
+async function forge() {
+  if (!tx.key) return;
+  const attempts = ['attacker', 'tamper', 'none', 'replay'];
+  const kind = attempts[forgeTurn++ % attempts.length];
+  const body = { event_timestamp: Math.floor(Date.now() / 1000), initiating_entity: 'policy', reason_admin: { en: 'Forged by an attacker' } };
+  let token, payload, what;
+  if (kind === 'attacker') {
+    attacker = attacker || (await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, false, ['sign', 'verify']));
+    payload = setPayload(EV.revoked, body, rid());
+    token = await sign(payload, { key: attacker.privateKey });
+    what = 'Signed with the attacker’s own key, claiming to be PhoneHome’s.';
+  } else if (kind === 'tamper') {
+    payload = setPayload(EV.risk, { ...body, principal: 'USER', current_level: 'LOW', previous_level: 'HIGH' }, rid());
+    const real = await sign(payload);
+    const changed = { ...payload, sub_id: { format: 'email', email: 'someone.else@example.com' } };
+    const [h, , sig] = real.split('.');
+    token = `${h}.${b64json(changed)}.${sig}`;
+    payload = changed;
+    what = 'A real PhoneHome token, edited to point at another customer.';
+  } else if (kind === 'none') {
+    payload = setPayload(EV.revoked, body, rid());
+    token = await sign(payload, { alg: 'none' });
+    what = 'No signature at all, with alg “none”: a classic JWT attack.';
+  } else {
+    const last = S.lastGood;
+    if (!last) { $('#forgeinfo').textContent = 'Run the theft first, so there’s a real signal to replay. Try again after.'; return; }
+    token = last.token; payload = last.payload;
+    what = 'A real signal sent again, as if an attacker recorded and replayed it.';
+  }
+  $('#forgeinfo').textContent = what;
+  try {
+    const r = await receive(token);
+    if (r.duplicate) {
+      bankLog('Replay recognised: accepted again, acted on once', { event: `${Object.keys(payload.events)[0].split('/').pop()}, jti ${payload.jti.slice(0, 8)}…` });
+      addSet(token, payload, 'Replay: ignored', 'dup');
+    } else {
+      bankLog(r.action, { event: 'Unexpectedly accepted' });
+      addSet(token, payload, 'Accepted', 'ok');
+    }
+  } catch (e) {
+    bankLog(`Refused (${e.err}): ${e.message}`, { bad: true, event: 'Forged signal' });
+    addSet(token, payload, `Refused: ${e.err}`, 'bad');
+  }
+  bankRender();
+}
+
+// ------------------------------------------------------------------ wiring
+$('#start').addEventListener('click', play);
+$('#back').addEventListener('click', gotItBack);
+$('#forge').addEventListener('click', forge);
+$('#signals').addEventListener('change', () => { if (!S.running) resetAll(); });
+$('#signin').addEventListener('click', () => { if (B.risk !== 'LOW') return; B.signedOut = false; B.sessions = 1; B.why = ''; bankLog('Signed in again on your new phone'); bankRender(); });
+$('#unfreeze').addEventListener('click', () => { if (B.risk !== 'LOW') return; B.frozen = false; B.cardNote = 'Ready to use'; bankLog('Card unfrozen by the customer'); bankRender(); });
+
+async function start() {
+  resetAll();
+  caption(0, 'Ready. Press “Start the theft”.');
+  try {
+    if (!window.crypto?.subtle) throw new Error('no WebCrypto');
+    const t = performance.now();
+    await makeKeys();
+    $('#keyinfo').textContent = `PhoneHome’s RS256 key is ready (key ID ${tx.kid.slice(0, 12)}…, made in ${fmt(performance.now() - t)})`;
+    $('#start').disabled = false; $('#forge').disabled = false;
+  } catch (e) {
+    $('#keyinfo').textContent = 'This browser blocked the cryptography the demo needs. Try a current Chrome, Edge, Firefox or Safari.';
+  }
+}
+
+start();
+}
+</script>
+</body>
+</html>
