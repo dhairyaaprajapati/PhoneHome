@@ -1,0 +1,25 @@
+# Server state (keys, database, setup token): never commit
+server/data/
+data/
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Simulator identity
+simulator/.fake_phone.json
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+*.apk
+*.aab
+*.keystore
+*.jks
