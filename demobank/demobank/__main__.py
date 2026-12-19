@@ -14,7 +14,7 @@ import os
 
 import uvicorn
 
-from .app import create_app
+from .app import DEMO_PASSWORD, create_app
 from .receiver import ReceiverConfig
 
 
@@ -32,7 +32,7 @@ def main() -> None:
     parser.add_argument("--delivery", choices=["push", "poll"], default=env("DEMOBANK_DELIVERY", "push"))
     parser.add_argument("--email", default=env("DEMOBANK_EMAIL", "dhairya@example.com"),
                         help="the demo customer's email; must match the email given when linking in PhoneHome")
-    parser.add_argument("--password", default=env("DEMOBANK_PASSWORD", "demo-password"))
+    parser.add_argument("--password", default=env("DEMOBANK_PASSWORD", DEMO_PASSWORD))
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     config = None

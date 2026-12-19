@@ -24,6 +24,8 @@ from .receiver import Receiver, ReceiverConfig, ReceiverError, SetError
 log = logging.getLogger("demobank")
 STATIC = Path(__file__).parent / "static"
 COOKIE = "demobank_session"
+# The pretend customer's password. The fraud desk shows it so anyone running the demo can sign in.
+DEMO_PASSWORD = "demo-password"  # nosec B105
 CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
 
 
@@ -72,8 +74,8 @@ def _device_label(request: Request) -> str:
     return "Laptop"
 
 
-def create_app(  # nosec B107 - the demo customer's default password, for a local demo
-    config: ReceiverConfig | None, email: str = "dhairya@example.com", password: str = "demo-password",
+def create_app(
+    config: ReceiverConfig | None, email: str = "dhairya@example.com", password: str = DEMO_PASSWORD,
     transport: httpx.AsyncBaseTransport | None = None, auto_connect: bool = True,
 ) -> FastAPI:
     bank = Bank(email, password)
@@ -191,7 +193,7 @@ def create_app(  # nosec B107 - the demo customer's default password, for a loca
 
     # -- fraud desk --------------------------------------------------------------------
 
-    demo_password = password if password == "demo-password" else None  # only the well-known demo default is shown
+    demo_password = password if password == DEMO_PASSWORD else None  # never show a password someone chose themselves
 
     @app.get("/api/desk")
     async def desk() -> dict[str, Any]:
