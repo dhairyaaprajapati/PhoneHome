@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/orange"
+    android:fitsSystemWindows="true"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="28dp">
+
+    <TextView
+        android:id="@+id/lost_title"
+        style="@style/LostTitle"
+        android:text="@string/lost_title" />
+
+    <TextView
+        android:id="@+id/lost_message"
+        style="@style/LostBody" />
+
+    <TextView
+        android:id="@+id/lost_contact"
+        style="@style/LostContact" />
+
+    <Button
+        android:id="@+id/owner_button"
+        style="@style/LostButton"
+        android:text="@string/owner_button" />
+
+    <Button
+        android:id="@+id/close_button"
+        style="@style/LostButton"
+        android:text="@string/close" />
+</LinearLayout>

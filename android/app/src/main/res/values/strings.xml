@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PhoneHome</string>
+
+    <!-- Notifications -->
+    <string name="channel_guard">Protection status</string>
+    <string name="channel_alarm">Alarm and Lost Mode</string>
+    <string name="guard_title">PhoneHome is protecting this phone</string>
+    <string name="guard_connecting">Connecting to your server…</string>
+    <string name="guard_ok">Connected to your server.</string>
+    <string name="guard_lost">Lost Mode is on. Reporting location every 30 seconds.</string>
+    <string name="guard_error">Can’t reach your server: %1$s. Events are saved and sent when it’s back.</string>
+    <string name="ringing_title">PhoneHome is ringing this phone</string>
+    <string name="ringing_text">Started from your dashboard. Rings for %1$d seconds.</string>
+    <string name="stop">Stop</string>
+
+    <!-- Lost Mode and message screen -->
+    <string name="lost_title">This phone is lost</string>
+    <string name="message_title">Message from the owner</string>
+    <string name="lost_default_message">This phone has been reported lost. Please contact the owner.</string>
+    <string name="lost_contact">Call %1$s</string>
+    <string name="owner_button">I’m the owner</string>
+    <string name="close">Close</string>
+    <string name="owner_title">End Lost Mode</string>
+    <string name="no_pattern_lost">No owner pattern was set on this phone. Turn off Lost Mode from your dashboard instead.</string>
+    <string name="lost_ended">Lost Mode ended. Your dashboard has been told.</string>
+    <string name="end_lost_mode_reason">Confirm it’s you to end Lost Mode.</string>
+
+    <!-- Owner check screen -->
+    <string name="verify_title_guard">Is this you?</string>
+    <string name="verify_title_confirm">Owner check</string>
+    <string name="verify_subtitle_guard">Confirm it’s you before %1$s opens.</string>
+    <string name="verify_draw_pattern">Draw your owner pattern.</string>
+    <string name="verify_no_biometric">Fingerprint and face aren’t available. Draw your owner pattern.</string>
+    <string name="verify_biometric_failed">Not recognised. Draw your owner pattern instead.</string>
+    <string name="verify_biometrics_changed">A fingerprint or face was added or removed since you set up PhoneHome, so it can’t be used here. Draw your owner pattern.</string>
+    <string name="verify_pattern_biometric_off">Draw your owner pattern. To use your fingerprint or face here, switch it on in PhoneHome.</string>
+    <string name="verify_checking">Checking…</string>
+    <string name="verify_locking">Not recognised. Locking the phone.</string>
+    <string name="use_pattern">Use owner pattern</string>
+    <string name="use_biometric">Use fingerprint or face</string>
+    <string name="cancel_label">Cancel</string>
+    <string name="pattern_pad">Owner pattern pad</string>
+    <string name="pattern_too_short">Connect at least %1$d dots.</string>
+    <string name="pattern_wrong">Wrong pattern. %1$d tries left before the phone locks.</string>
+    <string name="setup_pattern_title">Set your owner pattern</string>
+    <string name="setup_pattern_subtitle">Connect at least %1$d dots. Use a pattern you don’t use anywhere else, and not your screen lock.</string>
+    <string name="setup_pattern_first">Draw your new pattern.</string>
+    <string name="setup_pattern_again">Draw it again to confirm.</string>
+    <string name="setup_pattern_mismatch">Those didn’t match. Start again.</string>
+    <string name="pattern_saved">Owner pattern saved.</string>
+
+    <!-- Fingerprint and face, tied to the security chip -->
+    <string name="biometric_summary_ready">Fingerprint and face checks are tied to this phone’s security chip. If anyone adds a new fingerprint or face, even with your PIN, they stop working until you confirm it here, and your dashboard is alerted.</string>
+    <string name="biometric_summary_missing">Fingerprint and face checks are off. Owner checks use your pattern.</string>
+    <string name="biometric_summary_changed">A fingerprint or face was added or removed since you set this up. Owner checks now use your pattern only. If you made the change, trust them below. If not, remove the one you don’t recognise in Settings and put the phone in Lost Mode.</string>
+    <string name="biometric_summary_none">No fingerprint or face is set up on this phone, so owner checks use your pattern.</string>
+    <string name="biometric_summary_unavailable">This phone’s security chip couldn’t be used for fingerprint checks, so owner checks use your pattern.</string>
+    <string name="biometric_enable">Use fingerprint and face</string>
+    <string name="biometric_trust">Trust the current fingerprints</string>
+    <string name="reason_trust_biometrics">Trust this phone’s fingerprints and faces</string>
+    <string name="biometric_trust_warning">This trusts every fingerprint and face set up on this phone right now. Check the list in Settings first: anyone whose fingerprint or face is on it will pass Bank Guard.</string>
+    <string name="biometric_enabled_toast">Fingerprint and face checks are on.</string>
+    <string name="biometric_enable_failed">Couldn’t switch on fingerprint checks. Make sure a fingerprint or face is set up in Settings.</string>
+
+    <!-- Device admin -->
+    <string name="admin_explain">PhoneHome uses device admin for two things only: locking the screen when you ask it to, and alerting you when someone enters the wrong PIN. It can’t erase your phone or read your data.</string>
+    <string name="admin_disable_warning">Your PhoneHome dashboard has been alerted and the screen was locked. If this is your phone, stop protection in the PhoneHome app first.</string>
+
+    <!-- Status -->
+    <string name="status_unpaired">Not set up yet</string>
+    <string name="status_unpaired_detail">Pair this phone with your PhoneHome server to start.</string>
+    <string name="status_on">Protection is on</string>
+    <string name="status_off">Protection is off</string>
+    <string name="status_off_detail">Grant the permissions below, then start protection.</string>
+    <string name="status_starting">Starting protection…</string>
+    <string name="status_starting_detail">If this doesn’t change, check that location is allowed.</string>
+    <string name="status_lost">Lost Mode is on</string>
+    <string name="contact_ok">Last contact with your server %1$s.</string>
+    <string name="contact_waiting">Waiting for the first contact with your server.</string>
+    <string name="contact_problem">Problem: %1$s</string>
+
+    <!-- Pairing -->
+    <string name="section_pair">Pair with your server</string>
+    <string name="pair_explain">On your laptop, open the PhoneHome dashboard and choose Pair a phone. It shows the server address and a 6-digit code.</string>
+    <string name="server_url_label">Server address</string>
+    <string name="server_url_hint">http://192.168.1.20:8000</string>
+    <string name="pairing_code_label">Pairing code</string>
+    <string name="pairing_code_hint">6 digits</string>
+    <string name="device_name_label">Name for this phone</string>
+    <string name="pair">Pair</string>
+    <string name="pairing">Pairing…</string>
+    <string name="pair_missing">Enter the server address and the 6-digit code.</string>
+    <string name="pair_failed">Pairing didn’t work</string>
+    <string name="paired_title">Paired</string>
+    <string name="paired_message">Check that this server key matches the one on your dashboard:\n\n%1$s\n\nThis phone’s signing key is stored in: %2$s.</string>
+
+    <!-- Protection -->
+    <string name="section_protection">Protection</string>
+    <string name="protection_explain">Reports location, wrong PINs, SIM changes and power-offs to your server, and lets you ring, lock or track this phone from your laptop.</string>
+    <string name="start_protection">Start protection</string>
+    <string name="stop_protection">Stop protection</string>
+    <string name="reason_stop_protection">Confirm it’s you to stop protection.</string>
+    <string name="reason_unpair">Confirm it’s you to unpair this phone.</string>
+
+    <!-- Permissions checklist -->
+    <string name="section_checklist">Permissions</string>
+    <string name="checklist_explain">Each one is used for a single job, explained below.</string>
+    <string name="allow">Allow</string>
+    <string name="allow_optional">Optional</string>
+    <string name="done">Done</string>
+    <string name="step_location">Precise location</string>
+    <string name="step_location_help">To show where the phone is.</string>
+    <string name="step_background">Location all the time</string>
+    <string name="step_background_help">So it keeps reporting while locked in someone’s pocket.</string>
+    <string name="step_notifications">Notifications</string>
+    <string name="step_notifications_help">For the protection notice and the alarm.</string>
+    <string name="step_admin">Device admin</string>
+    <string name="step_admin_help">For remote lock, wrong-PIN alerts and locking after a failed owner check.</string>
+    <string name="step_battery">Battery optimisation off</string>
+    <string name="step_battery_help">So Android doesn’t pause protection overnight.</string>
+    <string name="step_usage">Usage access</string>
+    <string name="step_usage_help">Lets Bank Guard and App Shield see when a protected app opens.</string>
+    <string name="step_overlay">Display over other apps</string>
+    <string name="step_overlay_help">Lets Bank Guard show its check in front of your banking apps.</string>
+    <string name="step_fullscreen">Full-screen alerts</string>
+    <string name="step_fullscreen_help">Shows the Lost Mode page over the lock screen.</string>
+    <string name="step_camera">Front camera</string>
+    <string name="step_camera_help">For a photo of whoever fails the owner check.</string>
+    <string name="need_location_first">Allow precise location first.</string>
+    <string name="background_explain">On the next screen, choose “Allow all the time”. Without it, PhoneHome can’t report where the phone is once the screen is locked or after a restart.</string>
+    <string name="continue_label">Continue</string>
+
+    <!-- Owner pattern -->
+    <string name="section_pattern">Owner pattern</string>
+    <string name="pattern_explain">A second secret, separate from your screen lock. It’s the backup when your fingerprint or face can’t be used, and it’s needed to switch off any part of PhoneHome.</string>
+    <string name="pattern_is_set">An owner pattern is set.</string>
+    <string name="pattern_not_set">No owner pattern yet. Without one, anyone who unlocks the phone could switch PhoneHome off.</string>
+    <string name="set_pattern">Set owner pattern</string>
+    <string name="change_pattern">Change owner pattern</string>
+    <string name="reason_change_pattern">Confirm it’s you to change the owner pattern.</string>
+    <string name="no_pattern_warning">No owner pattern is set, so this needs no confirmation. Set one so a thief can’t do this.</string>
+
+    <!-- Bank Guard -->
+    <string name="section_guard">Bank Guard</string>
+    <string name="guard_explain">Before a protected app opens, PhoneHome asks for your fingerprint or face (never your screen-lock PIN), then your owner pattern. Fail both and the phone locks and your dashboard is alerted. In Lost Mode, protected apps lock the phone straight away.</string>
+    <string name="guard_off_summary">Bank Guard is off.</string>
+    <string name="guard_needs_protection">Bank Guard is on, but protection is stopped. Start protection above.</string>
+    <string name="guard_missing_permission">Bank Guard needs usage access and “Display over other apps”. Allow them under Permissions.</string>
+    <plurals name="guard_on_summary">
+        <item quantity="one">Bank Guard is protecting %1$d app.</item>
+        <item quantity="other">Bank Guard is protecting %1$d apps.</item>
+    </plurals>
+    <string name="guard_turn_on">Turn on Bank Guard</string>
+    <string name="guard_turn_off">Turn off Bank Guard</string>
+    <plurals name="apps_button">
+        <item quantity="one">Protected apps (%1$d)</item>
+        <item quantity="other">Protected apps (%1$d)</item>
+    </plurals>
+    <string name="system_apps_on">Also protect Settings and app stores</string>
+    <string name="system_apps_off">Stop protecting Settings and app stores</string>
+    <string name="photo_turn_on">Take a photo when the check fails</string>
+    <string name="photo_turn_off">Stop taking photos when the check fails</string>
+    <string name="guard_photo_note">The photo uses the front camera while the check is on screen, and Android shows its camera indicator. It goes only to your own server.</string>
+    <string name="guard_needs_pattern">Set an owner pattern first. It’s the backup when your fingerprint or face can’t be used.</string>
+    <string name="guard_needs_usage">Allow usage access first (under Permissions), so PhoneHome can see when a protected app opens.</string>
+    <string name="guard_needs_overlay">Allow “Display over other apps” first (under Permissions), so the check can appear in front of the app.</string>
+    <string name="guard_needs_admin">Turn on device admin first (under Permissions), so a failed check can lock the phone.</string>
+    <string name="guard_needs_apps">Choose at least one app to protect first, such as your banking app.</string>
+    <string name="guard_on_toast">Bank Guard is on. Try opening one of your protected apps.</string>
+    <string name="choose_apps_title">Apps to protect</string>
+    <string name="save">Save</string>
+    <string name="reason_guard_off">Confirm it’s you to turn off Bank Guard.</string>
+    <string name="reason_system_apps_off">Confirm it’s you to stop protecting Settings.</string>
+    <string name="reason_photo_off">Confirm it’s you to stop intruder photos.</string>
+    <string name="reason_remove_apps">Confirm it’s you to remove protected apps.</string>
+
+    <!-- Server -->
+    <string name="section_server">Server</string>
+    <string name="server_info">Address: %1$s\nServer key: %2$s\nThis phone’s key: %3$s\nKey stored in: %4$s\nEvents waiting to send: %5$d</string>
+    <string name="key_strongbox">StrongBox security chip</string>
+    <string name="key_tee">Trusted Execution Environment</string>
+    <string name="key_software">Software only (this phone has no secure hardware)</string>
+    <string name="key_unknown">Unknown</string>
+    <string name="test_siren">Test the alarm</string>
+    <string name="unpair">Unpair</string>
+</resources>

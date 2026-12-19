@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#EDF0EE</color>
+    <color name="surface">#F8F9F7</color>
+    <color name="ink">#172033</color>
+    <color name="ink2">#4A5468</color>
+    <color name="rule">#C8CFCB</color>
+    <color name="steel">#2F5D7C</color>
+    <color name="ok">#2F7A52</color>
+    <color name="orange">#FF4F00</color>
+    <color name="lost_ink">#172033</color>
+    <color name="on_ink">#F8F9F7</color>
+    <color name="launcher_bg">#172033</color>
+</resources>

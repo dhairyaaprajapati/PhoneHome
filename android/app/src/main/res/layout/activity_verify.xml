@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The owner check: fingerprint or face first, then the owner pattern. Fully opaque, so the
+     protected app behind it can't be seen. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/paper"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="24dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="32dp">
+
+        <TextView
+            style="@style/TextBrand"
+            android:drawableStart="@drawable/ic_brand"
+            android:text="@string/app_name" />
+
+        <TextView
+            android:id="@+id/verify_title"
+            style="@style/TextTitle"
+            android:gravity="center" />
+
+        <TextView
+            android:id="@+id/verify_subtitle"
+            style="@style/TextBody"
+            android:gravity="center" />
+
+        <io.github.dhairyaaprajapati.phonehome.PatternView
+            android:id="@+id/pattern"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/verify_status"
+            style="@style/TextStrong"
+            android:layout_marginTop="20dp"
+            android:gravity="center" />
+
+        <Button
+            android:id="@+id/biometric_button"
+            style="@style/ButtonOutline"
+            android:layout_marginEnd="0dp"
+            android:text="@string/use_biometric" />
+
+        <Button
+            android:id="@+id/cancel_button"
+            style="@style/ButtonOutline"
+            android:layout_marginEnd="0dp"
+            android:text="@string/cancel_label" />
+    </LinearLayout>
+</ScrollView>

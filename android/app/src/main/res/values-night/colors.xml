@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#0E1626</color>
+    <color name="surface">#152033</color>
+    <color name="ink">#E6E9EF</color>
+    <color name="ink2">#A2ACBE</color>
+    <color name="rule">#2B3851</color>
+    <color name="steel">#7FB0D3</color>
+    <color name="ok">#63C28E</color>
+    <color name="on_ink">#0E1626</color>
+</resources>

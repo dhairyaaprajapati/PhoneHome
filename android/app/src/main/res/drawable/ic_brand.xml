@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The PhoneHome mark for the app header: orange beacon, ink signal arcs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="26dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path
+        android:fillColor="@color/orange"
+        android:pathData="M16,12a4,4 0,1 1,0 8a4,4 0,1 1,0 -8z" />
+    <path
+        android:pathData="M16,5a11,11 0,0 1,11 11M16,9a7,7 0,0 1,7 7M16,27a11,11 0,0 1,-11 -11"
+        android:strokeWidth="2.6"
+        android:strokeColor="@color/ink"
+        android:strokeLineCap="round" />
+</vector>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds may also use plain HTTP, for testing against a laptop on the same Wi-Fi.
+     Requests and replies are still signed end to end, so they can't be forged, but they aren't encrypted. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
