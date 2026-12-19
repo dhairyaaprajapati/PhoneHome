@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo Bank</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F6F5C'/%3E%3Cpath d='M9 22V10h6.5a6 6 0 010 12z' fill='none' stroke='%23F4F6F5' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <p class="wordmark">Demo Bank</p>
+    <p class="strap">A pretend bank that listens to PhoneHome. Nothing here is real money.</p>
+  </header>
+
+  <main class="stage">
+    <section class="phone" aria-label="Customer banking app">
+      <div class="screen">
+        <!-- Signed out -->
+        <div id="view-login" class="view" hidden>
+          <p class="app-name">Demo Bank</p>
+          <h1>Sign in</h1>
+          <form id="login-form" class="stack">
+            <label>Email<input id="login-email" type="email" autocomplete="username" required></label>
+            <label>Password<input id="login-password" type="password" autocomplete="current-password" required></label>
+            <button type="submit" class="primary">Sign in</button>
+          </form>
+          <p id="demo-hint" class="small" hidden>A pretend bank: the demo customer’s details are filled in.</p>
+          <p id="login-error" class="message error" role="alert" hidden></p>
+          <button id="reset-button" type="button" class="link">Forgot your password? Text me a code</button>
+          <p id="reset-message" class="message" role="status" hidden></p>
+        </div>
+
+        <!-- Signed in -->
+        <div id="view-account" class="view" hidden>
+          <div class="app-bar">
+            <p class="app-name">Demo Bank</p>
+            <button id="logout-button" type="button" class="link">Sign out</button>
+          </div>
+          <p id="greeting" class="greeting"></p>
+          <div id="risk-banner" class="banner" role="status" hidden></div>
+          <div class="balance">
+            <p class="label">Current account</p>
+            <p id="balance" class="amount"></p>
+          </div>
+          <div class="card-tile">
+            <div>
+              <p id="card-name" class="card-name"></p>
+              <p id="card-note" class="card-note"></p>
+            </div>
+            <span id="card-state" class="pill"></span>
+          </div>
+          <button id="unfreeze-button" type="button" class="secondary" hidden>Unfreeze card</button>
+          <form id="transfer-form" class="stack transfer">
+            <h2>Send money</h2>
+            <div class="row">
+              <label>To<input id="transfer-to" required maxlength="60" placeholder="Name"></label>
+              <label class="narrow">£<input id="transfer-amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
+            </div>
+            <button type="submit" class="primary">Send</button>
+            <p id="transfer-message" class="message" role="status" hidden></p>
+          </form>
+          <h2>Recent</h2>
+          <ul id="transactions" class="transactions"></ul>
+        </div>
+
+        <!-- Ended by a theft signal -->
+        <div id="view-revoked" class="view revoked" hidden>
+          <h1>You’ve been signed out</h1>
+          <p id="revoked-reason"></p>
+          <p class="small">This session was ended by a theft signal from PhoneHome, the moment the phone was reported stolen.</p>
+          <button id="revoked-ok" type="button" class="primary">Back to sign in</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="desk" aria-labelledby="desk-title">
+      <div class="desk-head">
+        <div>
+          <h2 id="desk-title">Fraud desk</h2>
+          <p class="small">What PhoneHome’s signals did to this account, as they arrive.</p>
+        </div>
+        <div class="desk-actions">
+          <button id="connect-button" type="button" class="secondary">Reconnect</button>
+          <button id="reset-demo" type="button" class="secondary">Reset demo</button>
+        </div>
+      </div>
+      <p id="connection" class="connection"></p>
+      <dl class="state">
+        <div><dt>Risk level</dt><dd id="state-risk"></dd></div>
+        <div><dt>Debit card</dt><dd id="state-card"></dd></div>
+        <div><dt>Text-message resets</dt><dd id="state-sms"></dd></div>
+        <div><dt>Signed-in sessions</dt><dd id="state-sessions"></dd></div>
+      </dl>
+      <h3>Signals received</h3>
+      <ol id="log" class="log"></ol>
+      <p id="log-empty" class="small empty">Nothing yet. When PhoneHome reports the phone stolen, each signal and what the bank did about it appears here.</p>
+    </section>
+  </main>
+</body>
+</html>

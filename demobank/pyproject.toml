@@ -1,0 +1,10 @@
+[project]
+name = "demobank"
+version = "1.0.0"
+description = "A pretend bank that listens to PhoneHome theft signals (OpenID Shared Signals receiver)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "../server"]
+addopts = "-q"
