@@ -1,0 +1,59 @@
+# Always-on deployment (a Raspberry Pi, a home server or a small cloud VM).
+#
+#   docker compose up -d                      # server only, on http://127.0.0.1:8000
+#   docker compose logs phonehome             # shows the first-run setup token
+#
+# To reach it from anywhere over HTTPS, create a Cloudflare Tunnel in the Cloudflare dashboard,
+# point it at http://phonehome:8000, put its token in a .env file as CLOUDFLARE_TUNNEL_TOKEN, then:
+#
+#   docker compose --profile tunnel up -d
+#
+# Theft Signal Network demo: link "Demo Bank" in the dashboard (Theft signals > Link a service),
+# put its client ID and secret in .env as DEMOBANK_CLIENT_ID and DEMOBANK_CLIENT_SECRET, set
+# PHONEHOME_SSF_ALLOW_HTTP=1 there too (Demo Bank listens on plain http inside this network), then:
+#
+#   docker compose --profile demo up -d        # Demo Bank on http://127.0.0.1:8100
+
+services:
+  phonehome:
+    build: ./server
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"   # local only; the tunnel is the public way in
+    environment:
+      PHONEHOME_PUBLIC_URL: ${PHONEHOME_PUBLIC_URL:-}
+      # Trust X-Forwarded-For from the tunnel container. The port above is bound to localhost,
+      # so nothing else can reach the server to spoof that header.
+      PHONEHOME_FORWARDED_ALLOW_IPS: "*"
+      PHONEHOME_SSF_ALLOW_HTTP: ${PHONEHOME_SSF_ALLOW_HTTP:-0}
+    volumes:
+      - phonehome-data:/data
+
+  tunnel:
+    image: cloudflare/cloudflared:latest   # pin a specific version for production
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in .env}
+    depends_on:
+      - phonehome
+
+  demobank:
+    build: ./demobank
+    profiles: ["demo"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8100:8100"
+    environment:
+      DEMOBANK_HOST: 0.0.0.0
+      DEMOBANK_TRANSMITTER: http://phonehome:8000   # must equal PhoneHome's issuer (leave PHONEHOME_PUBLIC_URL unset for this demo)
+      DEMOBANK_PUBLIC_URL: http://demobank:8100
+      DEMOBANK_CLIENT_ID: ${DEMOBANK_CLIENT_ID:?link Demo Bank in Theft signals and put its client ID in .env}
+      DEMOBANK_CLIENT_SECRET: ${DEMOBANK_CLIENT_SECRET:?put the client secret in .env}
+      DEMOBANK_EMAIL: ${DEMOBANK_EMAIL:-dhairya@example.com}
+    depends_on:
+      - phonehome
+
+volumes:
+  phonehome-data:
