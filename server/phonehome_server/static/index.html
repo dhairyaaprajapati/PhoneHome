@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>PhoneHome</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/leaflet/leaflet.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <noscript>PhoneHome needs JavaScript to show the dashboard.</noscript>
+
+  <!-- Setup and sign-in -->
+  <main id="auth" class="auth" hidden>
+    <div class="auth-card">
+      <div class="brand brand-large">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="4"/><path d="M16 5a11 11 0 0 1 11 11M16 9a7 7 0 0 1 7 7" fill="none"/><path d="M16 27a11 11 0 0 1-11-11" fill="none"/></svg>
+        <span>PhoneHome</span>
+      </div>
+      <h1 id="auth-title"></h1>
+      <p id="auth-intro" class="muted"></p>
+      <form id="auth-form" novalidate></form>
+    </div>
+  </main>
+
+  <!-- Dashboard -->
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="4"/><path d="M16 5a11 11 0 0 1 11 11M16 9a7 7 0 0 1 7 7" fill="none"/><path d="M16 27a11 11 0 0 1-11-11" fill="none"/></svg>
+        <span>PhoneHome</span>
+      </div>
+      <label class="picker" id="picker" hidden>
+        <span class="visually-hidden">Phone</span>
+        <select id="device-select"></select>
+      </label>
+      <nav class="topbar-actions" aria-label="Dashboard">
+        <span class="live" id="live" role="status">Connecting</span>
+        <button type="button" class="ghost" id="alerts-btn">Alerts <span class="count" id="alert-count" hidden></span></button>
+        <button type="button" class="ghost" id="signals-btn">Theft signals</button>
+        <button type="button" class="ghost" id="pair-btn">Pair a phone</button>
+        <button type="button" class="ghost" id="settings-btn">Settings</button>
+        <button type="button" class="ghost" id="logout-btn">Log out</button>
+      </nav>
+    </header>
+
+    <section class="lostband" id="lostband" hidden aria-live="polite">
+      <div class="lostband-text">
+        <strong>Lost Mode</strong>
+        <span id="lostband-detail"></span>
+      </div>
+      <div class="lostband-actions">
+        <button type="button" class="on-orange" id="lostband-ring">Ring</button>
+        <button type="button" class="on-orange solid" id="lostband-off">Turn off Lost Mode</button>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <aside class="panel" id="panel" aria-label="Selected phone"></aside>
+      <section class="mapwrap" aria-label="Map">
+        <div id="map"></div>
+        <div class="map-empty" id="map-empty" hidden></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Dialogs -->
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <h2 id="sheet-title"></h2>
+      <button type="button" class="ghost" id="sheet-close">Close</button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </dialog>
+
+  <dialog id="modal" class="modal" aria-labelledby="modal-title">
+    <h2 id="modal-title"></h2>
+    <div id="modal-body"></div>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

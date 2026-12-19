@@ -1,0 +1,13 @@
+[project]
+name = "phonehome-server"
+version = "1.0.0"
+description = "Self-hosted anti-theft tracking and remote control for Android phones"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.bandit]
+exclude_dirs = ["tests"]
